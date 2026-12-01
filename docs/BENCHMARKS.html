@@ -1,0 +1,52 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>سنجش کارایی موتور شبیه‌سازی | سیویلَب</title><link rel="icon" href="../src/ui/mark.svg"><link rel="stylesheet" href="../src/ui/style.css"><body class="handbook"><header><a href="../"><img src="../src/ui/mark.svg" height="28" width="28" alt="">سیویلَب</a><nav aria-label="راهنمای مدل"><a href="MODEL.html">مدل</a><a href="RESEARCH.html">پژوهش</a><a href="EXPERIMENTS.html">آزمایش‌ها</a><a href="BENCHMARKS.html">سنجش عملکرد</a></nav></header><main><h1>سنجش کارایی موتور شبیه‌سازی</h1>
+<h2>روش اجرا</h2>
+<pre><code class="language-sh">npm run benchmark -- --populations 250,1000,2500,5000 --warmup 5 --days 30 --seeds 101,211,307 --out docs/results/benchmark.json
+</code></pre>
+<p>برای هر ترکیب جمعیت و بذر، جهان تازه‌ای با سیاست‌های پایه ساخته و زمان ساخت آن ثبت می‌شود. سپس پنج روز برای آماده‌شدن اجرا می‌گذرد. زمان اجرای کامل هر یک از سی روز بعدی با ساعت یکنواخت نود اندازه‌گیری می‌شود. این اندازه‌گیری تطبیق خریداران و فروشندگان، بازار کار، تسویهٔ حساب‌ها و گردآوری آمار روزانه را شامل می‌شود. ابزار سنجش بررسی می‌کند که تعداد شهروندان جهان ساخته‌شده با جمعیت درخواستی برابر باشد.</p>
+<p>صدک ۹۵ با روش نزدیک‌ترین رتبه روی زمان‌های مرتب‌شده محاسبه شده است. برای محاسبهٔ نرخ اجرا، مجموع روزهای اندازه‌گیری‌شده را بر زمان سپری‌شده تقسیم کرده‌ایم. گزینهٔ <code>--out</code> مشخصات دستگاه، تعداد نمونه‌ها، زمان کل هر بذر و توزیع زمان‌ها را ذخیره می‌کند.</p>
+<p>این اندازه‌گیری در خط فرمان انجام می‌شود. زمان رسم نقشه و رابط مرورگر، خواندن و نوشتن فایل جهان و مقایسهٔ تعاملی سناریوها جداست. سرعت به دستگاه، نسخهٔ موتور جاوااسکریپت، بار پردازنده و فعالیت کارگزاران در هر روز بستگی دارد.</p>
+<h2>نتایج اندازه‌گیری</h2>
+<p>آزمایش با نود نسخهٔ ۲۶٫۱۰٫۰ روی تراشهٔ Apple M4 Pro و سیستم‌عامل مک با معماری آرم ۶۴ انجام شد. ۱۲ هستهٔ منطقی در دسترس بود و اجرای موتور ترتیبی بود. هر سطر حاصل اندازه‌گیری ۹۰ روز در سه بذر است. پنج روز نخست هر بذر در زمان‌سنجی وارد نشده‌اند.</p>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">شهروندان</th>
+<th style="text-align:right">میانهٔ ساخت جهان، میلی‌ثانیه</th>
+<th style="text-align:right">میانهٔ اجرای یک روز، میلی‌ثانیه</th>
+<th style="text-align:right">صدک ۹۵ اجرای یک روز، میلی‌ثانیه</th>
+<th style="text-align:right">روز شبیه‌سازی در ثانیه</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">۲۵۰</td>
+<td style="text-align:right">۰٫۶۲</td>
+<td style="text-align:right">۰٫۸۳</td>
+<td style="text-align:right">۲٫۲۳</td>
+<td style="text-align:right">۹۹۵٫۱</td>
+</tr>
+<tr>
+<td style="text-align:right">۱٬۰۰۰</td>
+<td style="text-align:right">۲٫۴۵</td>
+<td style="text-align:right">۲٫۷۹</td>
+<td style="text-align:right">۶٫۲۰</td>
+<td style="text-align:right">۳۰۰٫۴</td>
+</tr>
+<tr>
+<td style="text-align:right">۲٬۵۰۰</td>
+<td style="text-align:right">۷٫۸۳</td>
+<td style="text-align:right">۷٫۳۲</td>
+<td style="text-align:right">۱۵٫۰۶</td>
+<td style="text-align:right">۱۱۴٫۶</td>
+</tr>
+<tr>
+<td style="text-align:right">۵٬۰۰۰</td>
+<td style="text-align:right">۱۶٫۵۴</td>
+<td style="text-align:right">۱۸٫۶۷</td>
+<td style="text-align:right">۲۷٫۲۵</td>
+<td style="text-align:right">۵۰٫۳</td>
+</tr>
+</tbody>
+</table>
+<p>هر چهار جمعیت، همهٔ روزهای تعیین‌شده را کامل کردند. بزرگ‌ترین جهان سنجیده‌شده ۵٬۰۰۰ شهروند داشت. موتور از ۱۶ تا ۵٬۰۰۰ شهروند می‌پذیرد. ارقام جدول به همین چهار اندازهٔ نمونه مربوط‌اند. <a href="results/benchmark.json">مشخصات اجرا و داده‌های هر بذر</a></p>
+</main></body></html>

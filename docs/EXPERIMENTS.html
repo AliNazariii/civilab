@@ -1,0 +1,162 @@
+<!doctype html><html lang="fa" dir="rtl"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>دفتر آزمایش‌های سیوی‌لب | سیویلَب</title><link rel="icon" href="../src/ui/mark.svg"><link rel="stylesheet" href="../src/ui/style.css"><body class="handbook"><header><a href="../"><img src="../src/ui/mark.svg" height="28" width="28" alt="">سیویلَب</a><nav aria-label="راهنمای مدل"><a href="MODEL.html">مدل</a><a href="RESEARCH.html">پژوهش</a><a href="EXPERIMENTS.html">آزمایش‌ها</a><a href="BENCHMARKS.html">سنجش عملکرد</a></nav></header><main><h1>دفتر آزمایش‌های سیوی‌لب</h1>
+<h2>طرح آزمایش</h2>
+<p>برای هر بذر، یک اقتصاد بسته را می‌سازیم و ۲۰ روز با سیاست‌های پایه پیش می‌رویم. از جهان روز بیستم، همراه با وضعیت مولد اعداد تصادفی، چند نسخه می‌گیریم. یک نسخه به‌عنوان شاهد ادامه می‌یابد. در هر نسخهٔ آزمایشی، یک مجموعه سیاست تازه از روز بیست‌ویکم اعمال می‌شود. در نتیجه هر جهان آزمایشی، شاهدی با جمعیت، دارایی‌ها، انبارها و سابقهٔ یکسان دارد. پس از نخستین تصمیم متفاوت، ترتیب استفاده از اعداد تصادفی در دو نسخه می‌تواند از هم فاصله بگیرد.</p>
+<p>برای هر بذر، مقدار سنجه در گروه شاهد را از مقدار همان سنجه در گروه مداخله کم می‌کنیم. ابتدا تفاوت روز آخر و سپس تفاوت میانگین‌های روزانهٔ دو گروه را حساب می‌کنیم. گزارش به‌ازای هر سنجه میانگین، انحراف معیار نمونه، میانه، چارک‌ها و کمینه و بیشینهٔ این تفاوت‌ها را در میان بذرها دارد. چارک‌ها با درون‌یابی خطی محاسبه می‌شوند. دامنه‌ها پراکندگی همین اجراهای مدل را نشان می‌دهند.</p>
+<h2>بازتولید نتایج</h2>
+<p>در ریشهٔ مخزن، با نسخهٔ ۲۲ یا جدیدتر نود دستور زیر را اجرا کنید. موتور و ابزار اجرای دسته‌ای به نصب بسته‌های جانبی نیاز ندارند.</p>
+<pre><code class="language-sh">npm run batch -- --population 1000 --warmup 20 --days 60 --seeds 11,23,37,53,71,97 --out docs/results
+</code></pre>
+<p>برای اجرای بخشی از آزمایش‌ها، شناسه‌ها را با گزینهٔ <code>--preset</code> بدهید، مانند <code>--preset wage-floor,redistribution</code>. با حذف <code>--out</code>، خلاصه در پایانه چاپ می‌شود. فهرست شناسه‌ها با <code>npm run batch -- --help</code> در دسترس است.</p>
+<ul>
+<li>تفاوت‌های روز پایانی و میانگین دوره برای هر بذر در یک جدول آمده‌اند. <a href="results/paired-endpoints.csv">داده‌های جفت‌شده</a></li>
+<li>هر سطر جدول روزانه، مشاهدات یک بذر را در یکی از روزهای اقتصاد پایه در بر می‌گیرد. <a href="results/baseline-daily.csv">مشاهدات روزانه</a></li>
+<li>واحد سنجه‌ها، پارامترها، اثرانگشت نسخهٔ موتور و توزیع تفاوت‌ها ثبت شده‌اند. <a href="results/summary.json">خلاصهٔ آماری</a></li>
+<li>پرسش، گروه شاهد، مداخله، فرضیه، سنجه‌ها، فرض‌های مدل و محدودیت هر آزمایش کنار هم تعریف شده‌اند. <a href="../src/engine/experiments.js">تعریف ده آزمایش</a></li>
+</ul>
+<h2>خواندن سنجه‌ها</h2>
+<p>«بقای بنگاه‌ها» درصد بنگاه‌های فعال در لحظهٔ انشعاب است که در روز مشاهده همچنان فعالیت می‌کنند. «تازه‌وارد فعال» بنگاهی است که پس از انشعاب تأسیس شده و تا روز مشاهده در بازار مانده است. با این دو سنجه می‌توان هم‌زمانی ورود و خروج را حتی وقتی شمار کل بنگاه‌ها ثابت می‌ماند دید. به هر روز در میانگین دوره وزن برابر داده‌ایم.</p>
+<p>ضریب جینی پول نقد بر پایهٔ ماندهٔ حساب تک‌تک شهروندان، از جمله حساب‌های با ماندهٔ صفر، محاسبه می‌شود. ارزش دارایی‌های دیگر در آن وارد نمی‌شود. کمبود خوراک به معنی سهم شهروندانی است که در آن روز نتوانسته‌اند تمام نیاز غذایی خود را تأمین کنند. تمرکز فروش، میانگین بدون وزن شاخص هرفیندال–هیرشمن بخش‌های دارای فروش است. شاخص هر بخش از مجموع مربع سهم فروش بنگاه‌های همان بخش به دست می‌آید.</p>
+<p>نتیجهٔ مداخلهٔ مرکب، اثر جداگانهٔ اجزای آن را مشخص نمی‌کند. اگر سیاستی در یک مسیر به قید مؤثری تبدیل نشده باشد، تفاوت دو گروه می‌تواند صفر بماند. برای تفسیر هر نتیجه، وضعیت جهان پیش از مداخله، مسیر روزانه و پراکندگی بذرها را در نظر بگیرید.</p>
+<h2>نتیجهٔ اجراها</h2>
+<p>هر یک از شش بذر با ۱٬۰۰۰ شهروند شروع شد. در هر شش بازاجرای پایه، همهٔ سنجه‌های روزانه با گروه شاهد یکسان بودند. نخستین مشاهده به روز ۲۱ و آخرین به روز ۸۰ تعلق دارد. جدول زیر تفاوت گروه مداخله با شاهد را نشان می‌دهد. دامنه، کوچک‌ترین تا بزرگ‌ترین تفاوت روز ۸۰ در میان شش بذر است. مقدار مثبت یعنی سنجه در گروه مداخله بیشتر بوده است.</p>
+<table>
+<thead>
+<tr>
+<th>آزمایش</th>
+<th>سنجه</th>
+<th style="text-align:right">میانگین تفاوت روز ۸۰</th>
+<th>دامنهٔ تفاوت روز ۸۰</th>
+<th style="text-align:right">میانگین تفاوت روزهای ۲۱ تا ۸۰</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td>بازاجرای اقتصاد پایه</td>
+<td>تولید روزانه</td>
+<td style="text-align:right">۰</td>
+<td>۰ تا ۰</td>
+<td style="text-align:right">۰</td>
+</tr>
+<tr>
+<td>مالیات و بازتوزیع</td>
+<td>ضریب جینی پول نقد</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۱۴۴&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۱۵۸&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۱۱۹&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۰۹۲&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>افزایش حداقل دستمزد</td>
+<td>اشتغال، واحد درصد</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۱۰٫۸۲&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۱۲٫۴۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۹٫۷۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۵٫۸۰&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>پرداخت نقدی همگانی</td>
+<td>کمبود خوراک، واحد درصد</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۱۴٫۴۳&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۱۵٫۳۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۱۳٫۴۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۱۷٫۵۳&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>جهش بهره‌وری</td>
+<td>تولید روزانه</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۵۳٫۲۰&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۲۱۷٫۲۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۹۲٫۴۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۳۱۱٫۳۶&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>کمبود مسکن</td>
+<td>تعداد خانوار بدون مسکن</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۵۱٫۰۰&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;+۳۳٫۰۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۷۰٫۰۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۱۰۳٫۸۳&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>کمیابی منابع</td>
+<td>تولید روزانه</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۳٬۶۵۳٫۶۰&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۳٬۷۶۲٫۰۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۳٬۴۲۴٫۲۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۲٬۱۳۵٫۴۲&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>اختلال زنجیرهٔ تأمین</td>
+<td>تولید روزانه</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۵۵٫۰۰&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۱۳۵٫۰۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۴۹٫۲۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۱۷۶٫۳۸&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>محدودیت تأسیس بنگاه</td>
+<td>تمرکز فروش</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۰۱۳&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۰۳۸&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۰۰۸&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۰۰۳&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td>اشتغال منطقه‌ای و مهاجرت</td>
+<td>جابه‌جایی روزانهٔ خانوار</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۸۳&lt;/bdi&gt;</td>
+<td>۰ تا &lt;bdi dir=&quot;ltr&quot;&gt;+۲٫۰۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۱٫۱۲&lt;/bdi&gt;</td>
+</tr>
+</tbody>
+</table>
+<p><img src="results/baseline-trajectories.svg" alt="مسیر تولید، اشتغال، قیمت و نابرابری در شش اقتصاد پایه"></p>
+<h3>چه بر سر اقتصاد پایه آمد؟</h3>
+<p>از روز ۲۱ تا روز ۸۰، میانگین اشتغال از ۷۱٫۵٪ به ۳۵٫۰٪ و میانگین تولید نهایی روزانه از ۸٬۳۶۸ به ۴٬۸۰۱ واحد کاهش یافت. در همین بازه ضریب جینی پول نقد از ۰٫۴۴۹ به ۰٫۷۳۹ و میانگین موجودی خزانه از ۱۴۱٬۷۳۶ به ۱۸۷٬۵۲۷ واحد پول رسید. دولت در این اقتصاد بسته اجاره و مالیات دریافت می‌کند و در حالت پایه پرداخت‌های محدودی دارد. کاهش نقدینگی بخش خصوصی و واکنش استخدام به موجودی انبار دو سازوکار احتمالی این انقباض‌اند. روند مشاهدات نشان می‌دهد که پس از دورهٔ آغازین ۲۰روزه نیز اقتصاد هنوز در حال گذار بوده است.</p>
+<p>در روز ۸۰، به‌طور میانگین ۹۹٫۵٪ از بنگاه‌های فعال روز انشعاب همچنان فعال بودند. پس بخش بزرگی از افت اشتغال در حالی رخ داده که بیشتر بنگاه‌ها در بازار مانده‌اند. میانگین شاخص تمرکز فروش بخش‌ها ۰٫۱۰۷ بود. شاخص قیمت مصرف‌کننده در گروه‌های شاهد در پایان دوره از ۹۵٫۹ تا ۱۱۵٫۸ تغییر می‌کرد.</p>
+<h3>حساسیت نتیجه به سنجه و بازهٔ زمانی</h3>
+<ul>
+<li>با حداقل دستمزد ۱۲ واحدی، اشتغال در طول دوره به‌طور میانگین ۵٫۸۰ واحد درصد بیشتر از شاهد بود، اما در روز آخر ۱۰٫۸۲ واحد درصد کمتر بود. بقای بنگاه‌های فعال روز انشعاب نیز در پایان دوره ۴۸٫۴۶ واحد درصد کمتر از شاهد بود. انتخاب میانگین دوره یا آخرین روز، حتی جهت نتیجه را عوض می‌کند.</li>
+<li>با افزایش ۴۰درصدی ضریب بهره‌وری، تفاوت تولید نهایی روز آخر از ۲۱۷٫۲ واحد کمتر تا ۹۲٫۴ واحد بیشتر از شاهد تغییر کرد. اشتغالِ روز آخر به‌طور میانگین ۹٫۳۷ واحد درصد پایین‌تر بود. در مدل، بنگاه تعداد کارکنان را با توجه به فروش قبلی و بهره‌وری تعیین می‌کند. در نتیجه افزایش توان تولید یک کارگر الزاماً به افزایش تولید کل نمی‌انجامد.</li>
+<li>محدودیت تأسیس بنگاه به‌طور میانگین شمار تازه‌واردان فعال روز آخر را ۲٫۳۳ بنگاه کاهش داد. تفاوت تمرکز فروش میان بذرها از &lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۰۳۸&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۰۰۸&lt;/bdi&gt; بود. تغییر شمار فروشندگان به‌تنهایی تعیین نمی‌کند که سهم فروش بین بنگاه‌های باقی‌مانده چگونه تقسیم شود.</li>
+</ul>
+<h3>حساسیت به مقدار حداقل دستمزد</h3>
+<p>هر شاخه از جهان ذخیره‌شدهٔ روز بیستم آغاز می‌شود. در روز ۲۱ فقط حداقل دستمزد تغییر می‌کند. برای بازتولید جدول زیر این دستور را اجرا کنید.</p>
+<pre><code class="language-sh">npm run batch -- --sweep minWage=3,7,9,12,16 --population 1000 --warmup 20 --days 60 --seeds 11,23,37,53,71,97 --out docs/results/wage-sweep
+</code></pre>
+<table>
+<thead>
+<tr>
+<th style="text-align:right">حداقل دستمزد روزانه</th>
+<th style="text-align:right">میانگین تفاوت اشتغال روز ۸۰، واحد درصد</th>
+<th>دامنهٔ روز ۸۰، واحد درصد</th>
+<th style="text-align:right">میانگین تفاوت اشتغال طی دوره، واحد درصد</th>
+</tr>
+</thead>
+<tbody>
+<tr>
+<td style="text-align:right">۳</td>
+<td style="text-align:right">۰</td>
+<td>۰ تا ۰</td>
+<td style="text-align:right">۰</td>
+</tr>
+<tr>
+<td style="text-align:right">۷</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۸۲&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۶۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۲٫۱۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۷۵&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td style="text-align:right">۹</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۱٫۶۸&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;+۰٫۳۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;+۳٫۲۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۳٫۹۷&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td style="text-align:right">۱۲</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۱۰٫۸۲&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۱۲٫۴۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۹٫۷۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;+۵٫۸۰&lt;/bdi&gt;</td>
+</tr>
+<tr>
+<td style="text-align:right">۱۶</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۲۱٫۱۸&lt;/bdi&gt;</td>
+<td>&lt;bdi dir=&quot;ltr&quot;&gt;−۲۳٫۳۰&lt;/bdi&gt; تا &lt;bdi dir=&quot;ltr&quot;&gt;−۱۷٫۸۰&lt;/bdi&gt;</td>
+<td style="text-align:right">&lt;bdi dir=&quot;ltr&quot;&gt;−۰٫۸۰&lt;/bdi&gt;</td>
+</tr>
+</tbody>
+</table>
+<p>حداقل دستمزد ۳ واحدی همان مقدار پایه است و تفاوتی ایجاد نکرد. در دستمزدهای بالاتر، اندازه و حتی جهت اثر به مقدار سیاست وابسته بود. شش بذر از قواعد رفتاری یکسانی پیروی می‌کنند. دامنهٔ گزارش‌شده فقط تغییرات ناشی از مقداردهی اولیه و تصمیم‌های تصادفی همین مدل را پوشش می‌دهد. <a href="results/wage-sweep/paired-endpoints.csv">نتایج هر بذر</a> · <a href="results/wage-sweep/summary.json">خلاصهٔ آزمون حساسیت</a></p>
+</main></body></html>
