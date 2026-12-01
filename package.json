@@ -1,0 +1,21 @@
+{
+  "name": "civilab",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "description": "An inspectable artificial economy across four island settlements.",
+  "scripts": {
+    "dev": "node scripts/serve.js",
+    "build": "node scripts/build.js",
+    "test": "node --test test/*.test.js",
+    "test:e2e": "playwright test",
+    "batch": "node scripts/batch.js",
+    "benchmark": "node scripts/benchmark.js"
+  },
+  "engines": {
+    "node": ">=22"
+  },
+  "devDependencies": {
+    "@playwright/test": "1.65.2"
+  }
+}
