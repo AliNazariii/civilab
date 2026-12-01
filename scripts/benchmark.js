@@ -4,18 +4,21 @@ import { writeFile } from 'node:fs/promises';
 import { createWorld, step } from '../src/engine/world.js';
 import { describe } from '../src/engine/experiments.js';
 
+const fa = (value, digits = 0) => value.toLocaleString('fa-IR', { maximumFractionDigits: digits });
+
 const { values } = parseArgs({ options: {
   populations: { type: 'string', default: '250,1000,2500,5000' }, days: { type: 'string', default: '30' },
   warmup: { type: 'string', default: '5' }, seeds: { type: 'string', default: '101,211,307' },
   out: { type: 'string' }, help: { type: 'boolean', short: 'h' }
 } });
 if (values.help) {
+  console.log('سنجش زمان ساخت جهان و اجرای هر روز شبیه‌سازی');
   console.log('node scripts/benchmark.js [--populations 250,1000,2500,5000] [--days 30] [--warmup 5] [--seeds 101,211,307] [--out docs/results/benchmark.json]');
   process.exit();
 }
 function parseInteger(input, minimum) {
   const value = Number(input);
-  if (!input.trim() || !Number.isSafeInteger(value) || value < minimum) throw Error('Invalid numeric argument: ' + input);
+  if (!input.trim() || !Number.isSafeInteger(value) || value < minimum) throw Error('مقدار عددی نامعتبر است، ' + input);
   return value;
 }
 const populations = values.populations.split(',').map(value => parseInteger(value, 1));
@@ -27,7 +30,7 @@ for (const population of populations) {
   for (const seed of seeds) {
     const initStart = performance.now();
     const world = createWorld({ seed, population });
-    if (world.citizens.length !== population) throw Error('The engine did not initialize the requested population.');
+    if (world.citizens.length !== population) throw Error('جمعیت جهان ساخته‌شده با جمعیت درخواستی تفاوت دارد.');
     initializations.push(performance.now() - initStart);
     for (let tick = 0; tick < warmup; tick++) step(world);
     const start = performance.now();
@@ -45,15 +48,14 @@ for (const population of populations) {
     p95TickMs: sorted[Math.ceil(sorted.length * 0.95) - 1],
     ticksPerSecond: timings.length * 1000 / elapsed, runs
   });
-  process.stderr.write(`Benchmarked ${population} citizens over ${timings.length} timed days.\n`);
+  process.stderr.write(`کارایی برای ${fa(population)} شهروند طی ${fa(timings.length)} روز اندازه‌گیری شد.\n`);
 }
 const result = {
   runtime: process.version, os: platform(), architecture: arch(), cpu: cpus()[0]?.model, logicalCpus: availableParallelism(),
   settings: { populations, warmup, days, seeds }, results
 };
-console.table(results.map(result => ({
-  population: result.population, 'init median ms': result.initMs.median.toFixed(2),
-  'tick median ms': result.tickMs.median.toFixed(2), 'tick p95 ms': result.p95TickMs.toFixed(2),
-  'ticks/sec': result.ticksPerSecond.toFixed(1)
-})));
+console.log(['شهروندان', 'میانهٔ ساخت (میلی‌ثانیه)', 'میانهٔ روز (میلی‌ثانیه)', 'صدک ۹۵ روز (میلی‌ثانیه)', 'روز شبیه‌سازی در ثانیه'].join('\t'));
+for (const row of results) {
+  console.log([fa(row.population), fa(row.initMs.median, 2), fa(row.tickMs.median, 2), fa(row.p95TickMs, 2), fa(row.ticksPerSecond, 1)].join('\t'));
+}
 if (values.out) await writeFile(values.out, JSON.stringify(result, null, 2) + '\n');

@@ -1,4 +1,18 @@
 {
+  "source": {
+    "modules": [
+      "accounting.js",
+      "config.js",
+      "experiments.js",
+      "institutions.js",
+      "markets.js",
+      "names.js",
+      "statistics.js",
+      "validation.js",
+      "world.js"
+    ],
+    "sha256": "668fdf76816d32e5816b14077236feb6b7ba56c096430c1d3decb25a067233f4"
+  },
   "design": {
     "population": 1000,
     "warmup": 20,
@@ -76,18 +90,18 @@
     "baselineReplays": 6
   },
   "units": {
-    "output": "base-price output units per day",
-    "employment": "percentage points",
-    "cpi": "index points",
-    "gini": "Gini points (0–1 scale)",
-    "firms": "active firms",
-    "concentration": "HHI points (0–1 scale)",
-    "unhoused": "households",
-    "moves": "household moves",
-    "unmet": "percentage points",
-    "treasury": "currency units",
-    "cohortSurvival": "percentage points of pre-intervention active firms",
-    "activeEntrants": "active firms founded since the branch began"
+    "output": "واحد تولید روزانه به قیمت پایه",
+    "employment": "واحد درصد",
+    "cpi": "واحد شاخص",
+    "gini": "واحد ضریب جینی در مقیاس صفر تا یک",
+    "firms": "بنگاه‌های فعال",
+    "concentration": "واحد شاخص تمرکز در مقیاس صفر تا یک",
+    "unhoused": "خانوار",
+    "moves": "جابه‌جایی خانوار",
+    "unmet": "واحد درصد",
+    "treasury": "واحد پول",
+    "cohortSurvival": "واحد درصد از بنگاه‌های فعال پیش از مداخله",
+    "activeEntrants": "بنگاه‌های تأسیس‌شده پس از انشعاب که هنوز فعال‌اند"
   },
   "pairedEndpointDifferences": {
     "baseline": {

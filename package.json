@@ -5,7 +5,7 @@
   "type": "module",
   "description": "An inspectable artificial economy across four island settlements.",
   "scripts": {
-    "dev": "node scripts/serve.js",
+    "dev": "node scripts/build.js && node scripts/serve.js --dist",
     "build": "node scripts/build.js",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
@@ -16,6 +16,7 @@
     "node": ">=22"
   },
   "devDependencies": {
-    "@playwright/test": "1.65.2"
+    "@playwright/test": "1.65.2",
+    "markdown-it": "^15.0.3"
   }
 }

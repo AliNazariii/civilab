@@ -1,28 +1,79 @@
-# Civilab experiment notebook
+# دفتر آزمایش‌های سیوی‌لب
 
-## Design
+## طرح آزمایش
 
-For each seed, initialize a closed economy and let it run through the same warm-up. Save the resulting world, including the pseudo-random generator state. Replay its control and branch once per treatment. Policies take effect at the start of the first observation day. A paired difference is a treatment observation minus its own seed's control. Branches may consume different random numbers once decisions diverge.
+برای هر بذر، یک اقتصاد بسته را می‌سازیم و ۲۰ روز با سیاست‌های پایه پیش می‌رویم. از جهان روز بیستم، همراه با وضعیت مولد اعداد تصادفی، چند نسخه می‌گیریم. یک نسخه به‌عنوان شاهد ادامه می‌یابد. در هر نسخهٔ آزمایشی، یک مجموعه سیاست تازه از روز بیست‌ویکم اعمال می‌شود. در نتیجه هر جهان آزمایشی، شاهدی با جمعیت، دارایی‌ها، انبارها و سابقهٔ یکسان دارد. پس از نخستین تصمیم متفاوت، ترتیب استفاده از اعداد تصادفی در دو نسخه می‌تواند از هم فاصله بگیرد.
 
-The batch writes every seed's control and treatment endpoints, differences, period means, and the complete daily baseline series. The summary contains the arithmetic mean, sample standard deviation, median, quartiles and observed extremes across seeds. Quartiles use linear interpolation. These describe variation under the chosen seeds and parameterization. They carry no real-world sampling interpretation.
+برای هر بذر، مقدار سنجه در گروه شاهد را از مقدار همان سنجه در گروه مداخله کم می‌کنیم. ابتدا تفاوت روز آخر و سپس تفاوت میانگین‌های روزانهٔ دو گروه را حساب می‌کنیم. گزارش به‌ازای هر سنجه میانگین، انحراف معیار نمونه، میانه، چارک‌ها و کمینه و بیشینهٔ این تفاوت‌ها را در میان بذرها دارد. چارک‌ها با درون‌یابی خطی محاسبه می‌شوند. دامنه‌ها پراکندگی همین اجراهای مدل را نشان می‌دهند.
 
-## Reproduction
+## بازتولید نتایج
 
-From the repository root, run the following command using Node 22 or later. Package installation is unnecessary for the engine and batch runner.
+در ریشهٔ مخزن، با نسخهٔ ۲۲ یا جدیدتر نود دستور زیر را اجرا کنید. موتور و ابزار اجرای دسته‌ای به نصب بسته‌های جانبی نیاز ندارند.
 
 ```sh
 npm run batch -- --population 1000 --warmup 20 --days 60 --seeds 11,23,37,53,71,97 --out docs/results
 ```
 
-Choose one or more preset IDs with `--preset`, for example `--preset wage-floor,redistribution`. Omitting `--out` prints a summary without writing files.
+برای اجرای بخشی از آزمایش‌ها، شناسه‌ها را با گزینهٔ `--preset` بدهید، مانند `--preset wage-floor,redistribution`. با حذف `--out`، خلاصه در پایانه چاپ می‌شود. فهرست شناسه‌ها با `npm run batch -- --help` در دسترس است.
 
-- [Seed-level paired results](results/paired-endpoints.csv) include both endpoint and period-mean differences.
-- [Daily baseline observations](results/baseline-daily.csv) contain one row per seed and observed day.
-- [Descriptive statistics](results/summary.json) include units, run configuration and the exact policy changes.
-- [Preset definitions](../src/engine/experiments.js) specify the question, control, intervention, hypothesis, relevant metrics, assumptions, interpretation and limitations for each scenario.
+- تفاوت‌های روز پایانی و میانگین دوره برای هر بذر در یک جدول آمده‌اند. [داده‌های جفت‌شده](results/paired-endpoints.csv)
+- هر سطر جدول روزانه، مشاهدات یک بذر را در یکی از روزهای اقتصاد پایه در بر می‌گیرد. [مشاهدات روزانه](results/baseline-daily.csv)
+- واحد سنجه‌ها، پارامترها، اثرانگشت نسخهٔ موتور و توزیع تفاوت‌ها ثبت شده‌اند. [خلاصهٔ آماری](results/summary.json)
+- پرسش، گروه شاهد، مداخله، فرضیه، سنجه‌ها، فرض‌های مدل و محدودیت هر آزمایش کنار هم تعریف شده‌اند. [تعریف ده آزمایش](../src/engine/experiments.js)
 
-## Reading the experiments
+## خواندن سنجه‌ها
 
-Initial-firm survival is the percentage of firms active immediately before branching that are still active on the observation day. An active entrant was founded after branching and remains active on that day. These cohort measures distinguish churn from net changes in active-firm counts. Per-period figures average equally weighted simulation days within each seed. The budget and welfare observations refer to the same simulated day as production and employment.
+«بقای بنگاه‌ها» درصد بنگاه‌های فعال در لحظهٔ انشعاب است که در روز مشاهده همچنان فعالیت می‌کنند. «تازه‌وارد فعال» بنگاهی است که پس از انشعاب تأسیس شده و تا روز مشاهده در بازار مانده است. با این دو سنجه می‌توان هم‌زمانی ورود و خروج را حتی وقتی شمار کل بنگاه‌ها ثابت می‌ماند دید. به هر روز در میانگین دوره وزن برابر داده‌ایم.
 
-Each experiment tests a mechanism inside a small artificial economy. The cash Gini compares individual citizens, including those with zero cash, and excludes the value of other assets. A response to a bundled intervention cannot identify each component's effect. A null result can reflect a rule that was never binding, and a dramatic response can expose an initialization or behavioral assumption. The variation across runs warrants examining individual seeds and daily paths before generalizing from the sign of a mean.
+ضریب جینی پول نقد بر پایهٔ ماندهٔ حساب تک‌تک شهروندان، از جمله حساب‌های با ماندهٔ صفر، محاسبه می‌شود. ارزش دارایی‌های دیگر در آن وارد نمی‌شود. کمبود خوراک به معنی سهم شهروندانی است که در آن روز نتوانسته‌اند تمام نیاز غذایی خود را تأمین کنند. تمرکز فروش، میانگین بدون وزن شاخص هرفیندال–هیرشمن بخش‌های دارای فروش است. شاخص هر بخش از مجموع مربع سهم فروش بنگاه‌های همان بخش به دست می‌آید.
+
+نتیجهٔ مداخلهٔ مرکب، اثر جداگانهٔ اجزای آن را مشخص نمی‌کند. اگر سیاستی در یک مسیر به قید مؤثری تبدیل نشده باشد، تفاوت دو گروه می‌تواند صفر بماند. برای تفسیر هر نتیجه، وضعیت جهان پیش از مداخله، مسیر روزانه و پراکندگی بذرها را در نظر بگیرید.
+
+## نتیجهٔ اجراها
+
+هر یک از شش بذر با ۱٬۰۰۰ شهروند شروع شد. در هر شش بازاجرای پایه، همهٔ سنجه‌های روزانه با گروه شاهد یکسان بودند. نخستین مشاهده به روز ۲۱ و آخرین به روز ۸۰ تعلق دارد. جدول زیر تفاوت گروه مداخله با شاهد را نشان می‌دهد. دامنه، کوچک‌ترین تا بزرگ‌ترین تفاوت روز ۸۰ در میان شش بذر است. مقدار مثبت یعنی سنجه در گروه مداخله بیشتر بوده است.
+
+| آزمایش | سنجه | میانگین تفاوت روز ۸۰ | دامنهٔ تفاوت روز ۸۰ | میانگین تفاوت روزهای ۲۱ تا ۸۰ |
+| --- | --- | ---: | --- | ---: |
+| بازاجرای اقتصاد پایه | تولید روزانه | ۰ | ۰ تا ۰ | ۰ |
+| مالیات و بازتوزیع | ضریب جینی پول نقد | <bdi dir="ltr">−۰٫۱۴۴</bdi> | <bdi dir="ltr">−۰٫۱۵۸</bdi> تا <bdi dir="ltr">−۰٫۱۱۹</bdi> | <bdi dir="ltr">−۰٫۰۹۲</bdi> |
+| افزایش حداقل دستمزد | اشتغال، واحد درصد | <bdi dir="ltr">−۱۰٫۸۲</bdi> | <bdi dir="ltr">−۱۲٫۴۰</bdi> تا <bdi dir="ltr">−۹٫۷۰</bdi> | <bdi dir="ltr">+۵٫۸۰</bdi> |
+| پرداخت نقدی همگانی | کمبود خوراک، واحد درصد | <bdi dir="ltr">−۱۴٫۴۳</bdi> | <bdi dir="ltr">−۱۵٫۳۰</bdi> تا <bdi dir="ltr">−۱۳٫۴۰</bdi> | <bdi dir="ltr">−۱۷٫۵۳</bdi> |
+| جهش بهره‌وری | تولید روزانه | <bdi dir="ltr">−۵۳٫۲۰</bdi> | <bdi dir="ltr">−۲۱۷٫۲۰</bdi> تا <bdi dir="ltr">+۹۲٫۴۰</bdi> | <bdi dir="ltr">−۳۱۱٫۳۶</bdi> |
+| کمبود مسکن | تعداد خانوار بدون مسکن | <bdi dir="ltr">+۵۱٫۰۰</bdi> | <bdi dir="ltr">+۳۳٫۰۰</bdi> تا <bdi dir="ltr">+۷۰٫۰۰</bdi> | <bdi dir="ltr">+۱۰۳٫۸۳</bdi> |
+| کمیابی منابع | تولید روزانه | <bdi dir="ltr">−۳٬۶۵۳٫۶۰</bdi> | <bdi dir="ltr">−۳٬۷۶۲٫۰۰</bdi> تا <bdi dir="ltr">−۳٬۴۲۴٫۲۰</bdi> | <bdi dir="ltr">−۲٬۱۳۵٫۴۲</bdi> |
+| اختلال زنجیرهٔ تأمین | تولید روزانه | <bdi dir="ltr">−۵۵٫۰۰</bdi> | <bdi dir="ltr">−۱۳۵٫۰۰</bdi> تا <bdi dir="ltr">+۴۹٫۲۰</bdi> | <bdi dir="ltr">−۱۷۶٫۳۸</bdi> |
+| محدودیت تأسیس بنگاه | تمرکز فروش | <bdi dir="ltr">−۰٫۰۱۳</bdi> | <bdi dir="ltr">−۰٫۰۳۸</bdi> تا <bdi dir="ltr">+۰٫۰۰۸</bdi> | <bdi dir="ltr">−۰٫۰۰۳</bdi> |
+| اشتغال منطقه‌ای و مهاجرت | جابه‌جایی روزانهٔ خانوار | <bdi dir="ltr">+۰٫۸۳</bdi> | ۰ تا <bdi dir="ltr">+۲٫۰۰</bdi> | <bdi dir="ltr">+۱٫۱۲</bdi> |
+
+![مسیر تولید، اشتغال، قیمت و نابرابری در شش اقتصاد پایه](results/baseline-trajectories.svg)
+
+### چه بر سر اقتصاد پایه آمد؟
+
+از روز ۲۱ تا روز ۸۰، میانگین اشتغال از ۷۱٫۵٪ به ۳۵٫۰٪ و میانگین تولید نهایی روزانه از ۸٬۳۶۸ به ۴٬۸۰۱ واحد کاهش یافت. در همین بازه ضریب جینی پول نقد از ۰٫۴۴۹ به ۰٫۷۳۹ و میانگین موجودی خزانه از ۱۴۱٬۷۳۶ به ۱۸۷٬۵۲۷ واحد پول رسید. دولت در این اقتصاد بسته اجاره و مالیات دریافت می‌کند و در حالت پایه پرداخت‌های محدودی دارد. کاهش نقدینگی بخش خصوصی و واکنش استخدام به موجودی انبار دو سازوکار احتمالی این انقباض‌اند. روند مشاهدات نشان می‌دهد که پس از دورهٔ آغازین ۲۰روزه نیز اقتصاد هنوز در حال گذار بوده است.
+
+در روز ۸۰، به‌طور میانگین ۹۹٫۵٪ از بنگاه‌های فعال روز انشعاب همچنان فعال بودند. پس بخش بزرگی از افت اشتغال در حالی رخ داده که بیشتر بنگاه‌ها در بازار مانده‌اند. میانگین شاخص تمرکز فروش بخش‌ها ۰٫۱۰۷ بود. شاخص قیمت مصرف‌کننده در گروه‌های شاهد در پایان دوره از ۹۵٫۹ تا ۱۱۵٫۸ تغییر می‌کرد.
+
+### حساسیت نتیجه به سنجه و بازهٔ زمانی
+
+- با حداقل دستمزد ۱۲ واحدی، اشتغال در طول دوره به‌طور میانگین ۵٫۸۰ واحد درصد بیشتر از شاهد بود، اما در روز آخر ۱۰٫۸۲ واحد درصد کمتر بود. بقای بنگاه‌های فعال روز انشعاب نیز در پایان دوره ۴۸٫۴۶ واحد درصد کمتر از شاهد بود. انتخاب میانگین دوره یا آخرین روز، حتی جهت نتیجه را عوض می‌کند.
+- با افزایش ۴۰درصدی ضریب بهره‌وری، تفاوت تولید نهایی روز آخر از ۲۱۷٫۲ واحد کمتر تا ۹۲٫۴ واحد بیشتر از شاهد تغییر کرد. اشتغالِ روز آخر به‌طور میانگین ۹٫۳۷ واحد درصد پایین‌تر بود. در مدل، بنگاه تعداد کارکنان را با توجه به فروش قبلی و بهره‌وری تعیین می‌کند. در نتیجه افزایش توان تولید یک کارگر الزاماً به افزایش تولید کل نمی‌انجامد.
+- محدودیت تأسیس بنگاه به‌طور میانگین شمار تازه‌واردان فعال روز آخر را ۲٫۳۳ بنگاه کاهش داد. تفاوت تمرکز فروش میان بذرها از <bdi dir="ltr">−۰٫۰۳۸</bdi> تا <bdi dir="ltr">+۰٫۰۰۸</bdi> بود. تغییر شمار فروشندگان به‌تنهایی تعیین نمی‌کند که سهم فروش بین بنگاه‌های باقی‌مانده چگونه تقسیم شود.
+
+### حساسیت به مقدار حداقل دستمزد
+
+هر شاخه از جهان ذخیره‌شدهٔ روز بیستم آغاز می‌شود. در روز ۲۱ فقط حداقل دستمزد تغییر می‌کند. برای بازتولید جدول زیر این دستور را اجرا کنید.
+
+```sh
+npm run batch -- --sweep minWage=3,7,9,12,16 --population 1000 --warmup 20 --days 60 --seeds 11,23,37,53,71,97 --out docs/results/wage-sweep
+```
+
+| حداقل دستمزد روزانه | میانگین تفاوت اشتغال روز ۸۰، واحد درصد | دامنهٔ روز ۸۰، واحد درصد | میانگین تفاوت اشتغال طی دوره، واحد درصد |
+| ---: | ---: | --- | ---: |
+| ۳ | ۰ | ۰ تا ۰ | ۰ |
+| ۷ | <bdi dir="ltr">+۰٫۸۲</bdi> | <bdi dir="ltr">−۰٫۶۰</bdi> تا <bdi dir="ltr">+۲٫۱۰</bdi> | <bdi dir="ltr">+۰٫۷۵</bdi> |
+| ۹ | <bdi dir="ltr">+۱٫۶۸</bdi> | <bdi dir="ltr">+۰٫۳۰</bdi> تا <bdi dir="ltr">+۳٫۲۰</bdi> | <bdi dir="ltr">+۳٫۹۷</bdi> |
+| ۱۲ | <bdi dir="ltr">−۱۰٫۸۲</bdi> | <bdi dir="ltr">−۱۲٫۴۰</bdi> تا <bdi dir="ltr">−۹٫۷۰</bdi> | <bdi dir="ltr">+۵٫۸۰</bdi> |
+| ۱۶ | <bdi dir="ltr">−۲۱٫۱۸</bdi> | <bdi dir="ltr">−۲۳٫۳۰</bdi> تا <bdi dir="ltr">−۱۷٫۸۰</bdi> | <bdi dir="ltr">−۰٫۸۰</bdi> |
+
+حداقل دستمزد ۳ واحدی همان مقدار پایه است و تفاوتی ایجاد نکرد. در دستمزدهای بالاتر، اندازه و حتی جهت اثر به مقدار سیاست وابسته بود. شش بذر از قواعد رفتاری یکسانی پیروی می‌کنند. دامنهٔ گزارش‌شده فقط تغییرات ناشی از مقداردهی اولیه و تصمیم‌های تصادفی همین مدل را پوشش می‌دهد. [نتایج هر بذر](results/wage-sweep/paired-endpoints.csv) · [خلاصهٔ آزمون حساسیت](results/wage-sweep/summary.json)

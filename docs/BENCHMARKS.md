@@ -1,11 +1,26 @@
-# Headless simulation benchmarks
+# سنجش کارایی موتور شبیه‌سازی
 
-## Reproduction
+## روش اجرا
 
 ```sh
 npm run benchmark -- --populations 250,1000,2500,5000 --warmup 5 --days 30 --seeds 101,211,307 --out docs/results/benchmark.json
 ```
 
-The benchmark creates a fresh default economy per population and seed, measures initialization, then discards five warm-up ticks and times each subsequent full simulation tick with Node's monotonic clock. The timer includes market matching, settlement and statistics. The pooled p95 uses the nearest-rank method. Throughput divides the number of timed ticks by their total elapsed wall-clock time. An optional output path retains the machine description, sample counts, runs, standard deviations and quantiles. The harness detects accidental clamping of the requested citizen count.
+برای هر ترکیب جمعیت و بذر، جهان تازه‌ای با سیاست‌های پایه ساخته و زمان ساخت آن ثبت می‌شود. سپس پنج روز برای آماده‌شدن اجرا می‌گذرد. زمان اجرای کامل هر یک از سی روز بعدی با ساعت یکنواخت نود اندازه‌گیری می‌شود. این اندازه‌گیری تطبیق خریداران و فروشندگان، بازار کار، تسویهٔ حساب‌ها و گردآوری آمار روزانه را شامل می‌شود. ابزار سنجش بررسی می‌کند که تعداد شهروندان جهان ساخته‌شده با جمعیت درخواستی برابر باشد.
 
-These headless measurements omit browser layout, rendering, snapshot import/export and interactive experiment comparison. Elapsed times depend on runtime, machine load, simulated day, and the activity of the agents. Per-tick variation and tail latency matter for interactive use.
+صدک ۹۵ با روش نزدیک‌ترین رتبه روی زمان‌های مرتب‌شده محاسبه شده است. برای محاسبهٔ نرخ اجرا، مجموع روزهای اندازه‌گیری‌شده را بر زمان سپری‌شده تقسیم کرده‌ایم. گزینهٔ `--out` مشخصات دستگاه، تعداد نمونه‌ها، زمان کل هر بذر و توزیع زمان‌ها را ذخیره می‌کند.
+
+این اندازه‌گیری در خط فرمان انجام می‌شود. زمان رسم نقشه و رابط مرورگر، خواندن و نوشتن فایل جهان و مقایسهٔ تعاملی سناریوها جداست. سرعت به دستگاه، نسخهٔ موتور جاوااسکریپت، بار پردازنده و فعالیت کارگزاران در هر روز بستگی دارد.
+
+## نتایج اندازه‌گیری
+
+آزمایش با نود نسخهٔ ۲۶٫۱۰٫۰ روی تراشهٔ Apple M4 Pro و سیستم‌عامل مک با معماری آرم ۶۴ انجام شد. ۱۲ هستهٔ منطقی در دسترس بود و اجرای موتور ترتیبی بود. هر سطر حاصل اندازه‌گیری ۹۰ روز در سه بذر است. پنج روز نخست هر بذر در زمان‌سنجی وارد نشده‌اند.
+
+| شهروندان | میانهٔ ساخت جهان، میلی‌ثانیه | میانهٔ اجرای یک روز، میلی‌ثانیه | صدک ۹۵ اجرای یک روز، میلی‌ثانیه | روز شبیه‌سازی در ثانیه |
+| ---: | ---: | ---: | ---: | ---: |
+| ۲۵۰ | ۰٫۶۲ | ۰٫۸۳ | ۲٫۲۳ | ۹۹۵٫۱ |
+| ۱٬۰۰۰ | ۲٫۴۵ | ۲٫۷۹ | ۶٫۲۰ | ۳۰۰٫۴ |
+| ۲٬۵۰۰ | ۷٫۸۳ | ۷٫۳۲ | ۱۵٫۰۶ | ۱۱۴٫۶ |
+| ۵٬۰۰۰ | ۱۶٫۵۴ | ۱۸٫۶۷ | ۲۷٫۲۵ | ۵۰٫۳ |
+
+هر چهار جمعیت، همهٔ روزهای تعیین‌شده را کامل کردند. بزرگ‌ترین جهان سنجیده‌شده ۵٬۰۰۰ شهروند داشت. موتور از ۱۶ تا ۵٬۰۰۰ شهروند می‌پذیرد. ارقام جدول به همین چهار اندازهٔ نمونه مربوط‌اند. [مشخصات اجرا و داده‌های هر بذر](results/benchmark.json)

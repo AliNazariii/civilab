@@ -1,19 +1,31 @@
-# Civilab engineering log
+# روند توسعهٔ سیویلَب
 
-## Prioritized backlog
+## نقاط بازتولیدپذیر
 
-1. Reconcile a small closed economy and validate the posting and production primitives.
-2. Connect spatial labor, goods, housing and public policy, then validate replay.
-3. Build the atlas, inspectors, experiment controls and audit views.
-4. Run paired experiments and population benchmarks, then inspect desktop and mobile layouts.
-5. Address model, usability and code review findings and verify the Pages release.
+| مرحله | تغییر و شاهد بررسی |
+| --- | --- |
+| هستهٔ اقتصاد | ثبت دوطرفهٔ پول، انبار، استخدام، مالیات، اجاره، تأسیس و انحلال بنگاه. نمونهٔ ۱٬۲۰۰ نفری برای ۱۸۰ روز با تطبیق روزانهٔ حساب‌ها اجرا شد. |
+| آزمایش و اندازه‌گیری | ده سناریو با شش بذر، ۲۰ روز آغازین و ۶۰ روز مشاهده. مقایسه‌های کنترل در تمام روزها یکسان بودند. فایل‌های نتیجه شامل هش کد موتور، بذرها و پارامترها هستند. |
+| رابط و ذخیره‌سازی | اطلس تعاملی، پروندهٔ شهروند و بنگاه، دفاتر بازار کار و مسکن، دفتر نقدی، تغییر سیاست، شاخص‌ها و مقایسهٔ پس‌زمینه. جهان در مرورگر یا فایل قابل نگهداری و بازیابی است. |
+| انتشار فارسی | چیدمان راست‌به‌چپ، قلم محلی وزیرمتن، نام‌ها و رویدادهای فارسی، پذیرش ارقام فارسی، راهنماهای HTML و نسخهٔ انگلیسی مجزای README. آزمون مرورگر روی خروجی ایستا اجرا می‌شود. |
 
-## Checkpoints
+## مرور و اصلاح
 
-- Specification recorded. The engine and the interface share deterministic ECMAScript modules. Public hosting is GitHub Pages as requested. The repository excludes local dependencies and generated build output.
+- **معماری نرم‌افزار.** موتور مستقل از رابط باقی ماند. مرورگر و ابزار دسته‌ای از یک پیاده‌سازی استفاده می‌کنند. مقایسه‌های سنگین در پردازشگر پس‌زمینه اجرا می‌شوند. بازیابی جهان پیش از جایگزینی وضعیت فعلی، ساختار، عضویت خانوار و مانده‌ها را بررسی می‌کند.
+- **مدل اقتصادی.** خرید سرمایه پیش از تسویهٔ سود همهٔ بنگاه‌ها انجام می‌شود تا فروش یک تأمین‌کننده پس از بستن حسابش ثبت نشود. تقاضای تخمینی روز اول از فروش تحقق‌یافته جدا شد. ماتریس کالایی، خریدهای واقعی آموزش و مسکن را پوشش می‌دهد.
+- **بازبینی کد.** کارمزد و مالیات در خرید مستقیم دولت به خود دولت پرداخت نمی‌شود. آزمون مستقل نشان می‌دهد خرید دولتی با بودجه‌ای معادل دقیق قیمت فروشنده انجام می‌شود.
+- **تضمین کیفیت.** تطبیق روزانه در سه مسیر ۱۸۰روزه، بازیابی و اجرای مجدد، پرداخت واقعی اجاره، انتقال مالکیت، سناریوها، مداخلهٔ زمان‌بندی‌شده و حفظ تاریخچهٔ سیاست‌ها آزموده شدند. سفرهای مرورگر ذخیره، واردکردن فایل، انتخاب منطقه و مشاهدهٔ حساب‌های مرتبط را پوشش می‌دهند.
+- **طراحی محصول.** برچسب مسکن در لبهٔ شرقی نقشه اصلاح شد. هفت لایه روی عرض‌های ۳۲۰، ۳۷۵ و ۸۴۰ پیکسل بررسی شدند. منوی بستهٔ موبایل از پیمایش صفحه‌کلید کنار می‌رود. نمودار برای انتخاب روز، کنترل صفحه‌کلید دارد.
+- **تجربهٔ اولین استفاده.** جهان نمونه با دادهٔ واقعی ۲۴ روز گذشته باز می‌شود. جهان تازه از روز صفر آغاز می‌شود. راهنمای فارسی اولین آزمایش را تا مقایسهٔ کنترل و مداخله دنبال می‌کند. منابع، مشخصات مدل و نتایج در خود سایت به‌صورت HTML قابل خواندن‌اند.
 
+## کارهای بعدی به ترتیب اولویت
 
-- Core checkpoint. Four hand-calculated posting and recipe tests passed. A 1,200-person baseline reconciled all cash accounts, physical stocks, installed capital, jobs and leases on each of 180 days. The closed public budget accumulates cash under baseline rents and taxes, a behavior to quantify across seeds.
-- Review correction. Government procurement now excludes self-payments and investment purchases settle before all firms close their books.
+۱. سنجش حساسیت افت اشتغال پایه به نحوهٔ بازگشت درآمد اجاره و مالیات به مخارج عمومی در افق‌های طولانی‌تر.
 
-Current priority: finish the browser laboratory, then test snapshot and counterfactual flows.
+۲. افزودن بایگانی اختیاری همهٔ ثبت‌های نقدی برای پژوهش‌هایی که به تاریخچهٔ طرف‌های معامله فراتر از سه روز نیاز دارند.
+
+۳. گسترش آزمون خودکار مرورگر به فایرفاکس و وب‌کیت و بررسی تجربه با صفحه‌خوان فارسی.
+
+۴. مقایسهٔ قواعد فعلی قیمت‌گذاری با حراج یا چانه‌زنی و ارزیابی حساسیت نتایج قبل از افزودن اعتبار بانکی.
+
+[نتایج چندبذری](docs/EXPERIMENTS.md) · [سنجش عملکرد](docs/BENCHMARKS.md) · [محدودیت‌های فعلی](KNOWN_LIMITATIONS.md)

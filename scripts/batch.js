@@ -1,9 +1,13 @@
-import { mkdir, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile, readFile, readdir } from 'node:fs/promises';
+import { createHash } from 'node:crypto';
 import { join } from 'node:path';
 import { parseArgs, isDeepStrictEqual } from 'node:util';
 import { createWorld, step } from '../src/engine/world.js';
 import { RULES } from '../src/engine/config.js';
 import { PRESETS, describe, runBranch } from '../src/engine/experiments.js';
+
+const fa = value => value.toLocaleString('fa-IR', { maximumFractionDigits: 3 });
+const metricNames = { output: 'تولید نهایی', employment: 'اشتغال', cpi: 'شاخص قیمت', gini: 'ضریب جینی پول نقد', firms: 'بنگاه‌های فعال', concentration: 'تمرکز فروش', unhoused: 'خانوارهای بدون مسکن', moves: 'جابه‌جایی', unmet: 'کمبود خوراک', treasury: 'خزانه' };
 
 const { values } = parseArgs({ options: {
   days: { type: 'string', default: '60' }, population: { type: 'string', default: '1000' },
@@ -11,40 +15,41 @@ const { values } = parseArgs({ options: {
   preset: { type: 'string' }, sweep: { type: 'string' }, out: { type: 'string' }, help: { type: 'boolean', short: 'h' }
 } });
 if (values.help) {
+  console.log('اجرای آزمایش‌های جفت‌شده یا بررسی حساسیت به مقدار یک سیاست');
   console.log('node scripts/batch.js [--preset all|id[,id] | --sweep policy=value,value,...] [--population 1000] [--seeds 11,23,37,53,71,97] [--warmup 20] [--days 60] [--out docs/results]');
-  console.log('Presets: ' + PRESETS.map(preset => preset.id).join(', '));
+  console.log(PRESETS.map(preset => preset.name + ' (' + preset.id + ')').join('\n'));
   process.exit();
 }
 
 function integer(value, name, minimum = 1) {
   const number = Number(value);
-  if (!value.trim() || !Number.isSafeInteger(number) || number < minimum) throw Error(`Invalid ${name}: ${value}`);
+  if (!value.trim() || !Number.isSafeInteger(number) || number < minimum) throw Error(`مقدار «${name}» معتبر نیست (${value}).`);
   return number;
 }
-const population = integer(values.population, 'population');
-const days = integer(values.days, 'days');
-const warmup = integer(values.warmup, 'warmup', 0);
-const seeds = values.seeds.split(',').map(seed => integer(seed, 'seed', 0));
-if (values.sweep && values.preset) throw Error('Run either a preset selection or a single-parameter sweep.');
+const population = integer(values.population, 'جمعیت');
+const days = integer(values.days, 'تعداد روزها');
+const warmup = integer(values.warmup, 'دورهٔ آغازین', 0);
+const seeds = values.seeds.split(',').map(seed => integer(seed, 'بذر', 0));
+if (values.sweep && values.preset) throw Error('یکی از دو روش انتخاب آزمایش یا بررسی حساسیت یک سیاست را اجرا کنید.');
 const selection = !values.preset || values.preset === 'all' ? PRESETS.map(preset => preset.id) : values.preset.split(',');
-if (seeds.some(seed => seed > 4294967295) || new Set(seeds).size !== seeds.length) throw Error('Each replicate must use a distinct unsigned 32-bit seed.');
-if (new Set(selection).size !== selection.length) throw Error('Experiment selections must be unique.');
+if (seeds.some(seed => seed > 4294967295) || new Set(seeds).size !== seeds.length) throw Error('برای هر تکرار، یک بذر یکتای ۳۲ بیتی نامنفی لازم است.');
+if (new Set(selection).size !== selection.length) throw Error('فهرست آزمایش‌ها دارای مورد تکراری است.');
 function makeSweep(input) {
   const match = input.match(/^([A-Za-z][A-Za-z0-9]*)=(.+)$/);
-  if (!match || !Object.hasOwn(RULES, match[1])) throw Error('Use --sweep policy=value,value with an existing policy key.');
+  if (!match || !Object.hasOwn(RULES, match[1])) throw Error('نام یکی از سیاست‌های موجود را به شکل ‎--sweep policy=value,value وارد کنید.');
   const [, key, list] = match;
   const [label, , low, high] = RULES[key];
   const levels = list.split(',').map(raw => {
     const level = Number(raw);
-    if (!raw.trim() || !Number.isFinite(level) || level < low || level > high) throw Error(`${label} must be in [${low}, ${high}].`);
+    if (!raw.trim() || !Number.isFinite(level) || level < low || level > high) throw Error(`مقدار «${label}» باید بین ${fa(low)} و ${fa(high)} باشد.`);
     return level;
   });
-  if (new Set(levels).size !== levels.length) throw Error('Use distinct policy levels for a sweep.');
-  return levels.map(level => ({ id: key + '-' + level, metrics: ['employment'], changes: { [key]: level } }));
+  if (new Set(levels).size !== levels.length) throw Error('برای بررسی حساسیت، مقادیر متفاوتی برای سیاست انتخاب کنید.');
+  return levels.map(level => ({ id: key + '-' + level, name: label + ' ' + fa(level), metrics: ['employment'], changes: { [key]: level } }));
 }
 const presets = values.sweep ? makeSweep(values.sweep) : selection.map(id => {
   const preset = PRESETS.find(item => item.id === id);
-  if (!preset) throw Error(`Unknown preset: ${id}`);
+  if (!preset) throw Error(`آزمایش «${id}» شناخته نشد.`);
   return preset;
 });
 
@@ -69,13 +74,13 @@ for (const seed of seeds) {
   for (const preset of presets) {
     const treatment = runBranch(initial, days, preset.changes);
     if (preset.id === 'baseline') {
-      if (!isDeepStrictEqual(control, treatment)) throw Error(`Seed ${seed} failed exact baseline replay`);
+      if (!isDeepStrictEqual(control, treatment)) throw Error(`نتیجهٔ بازاجرای پایه برای بذر ${fa(seed)} با اجرای اصلی تفاوت داشت.`);
       baselineReplays++;
     }
     const last = treatment.at(-1);
     const treatmentMeans = periodMeans(treatment);
     for (const key of metrics) {
-      if (!Number.isFinite(terminal[key]) || !Number.isFinite(last[key])) throw Error(`Missing metric ${key} for ${preset.id}`);
+      if (!Number.isFinite(terminal[key]) || !Number.isFinite(last[key])) throw Error(`برای سنجهٔ «${key}» در آزمایش «${preset.name}» مقداری ثبت نشده است.`);
       const delta = last[key] - terminal[key];
       const periodDelta = treatmentMeans[key] - controlMeans[key];
       endpoints.push([preset.id, seed, initial.day + days, key, terminal[key], last[key], delta, controlMeans[key], treatmentMeans[key], periodDelta]);
@@ -83,22 +88,30 @@ for (const seed of seeds) {
       grouped.get(preset.id)[key].push(delta);
     }
   }
-  process.stderr.write(`Completed seed ${seed} (${presets.length} treatment branches).\n`);
+  process.stderr.write(`اجرای بذر ${fa(seed)} با ${fa(presets.length)} شاخهٔ آزمایشی پایان یافت.\n`);
 }
 
 const summarize = source => Object.fromEntries([...source].map(([id, series]) =>
   [id, Object.fromEntries(metrics.map(key => [key, describe(series[key])]))]
 ));
 const summary = summarize(grouped);
+const engineDirectory = new URL('../src/engine/', import.meta.url);
+const modelModules = (await readdir(engineDirectory)).filter(name => name.endsWith('.js')).sort();
+const digest = createHash('sha256');
+for (const name of modelModules) {
+  digest.update(name + '\n').update(await readFile(new URL(name, engineDirectory))).update('\n');
+}
 const experiment = {
+  source: { modules: modelModules, sha256: digest.digest('hex') },
   design: { population, warmup, days, seeds, presets: presets.map(({ id, changes }) => ({ id, changes })), baselineReplays },
-  units: { output: 'base-price output units per day', employment: 'percentage points', cpi: 'index points', gini: 'Gini points (0–1 scale)', firms: 'active firms', concentration: 'HHI points (0–1 scale)', unhoused: 'households', moves: 'household moves', unmet: 'percentage points', treasury: 'currency units', cohortSurvival: 'percentage points of pre-intervention active firms', activeEntrants: 'active firms founded since the branch began' },
+  units: { output: 'واحد تولید روزانه به قیمت پایه', employment: 'واحد درصد', cpi: 'واحد شاخص', gini: 'واحد ضریب جینی در مقیاس صفر تا یک', firms: 'بنگاه‌های فعال', concentration: 'واحد شاخص تمرکز در مقیاس صفر تا یک', unhoused: 'خانوار', moves: 'جابه‌جایی خانوار', unmet: 'واحد درصد', treasury: 'واحد پول', cohortSurvival: 'واحد درصد از بنگاه‌های فعال پیش از مداخله', activeEntrants: 'بنگاه‌های تأسیس‌شده پس از انشعاب که هنوز فعال‌اند' },
   pairedEndpointDifferences: summary, pairedPeriodMeanDifferences: summarize(periodGroups)
 };
-console.table(presets.map(({ id, metrics: [key] }) => {
+console.log(['آزمایش', 'سنجه', 'میانگین تفاوت', 'کمینه', 'بیشینه'].join('\t'));
+for (const { id, name, metrics: [key] } of presets) {
   const stats = summary[id][key];
-  return { preset: id, metric: key, 'mean paired Δ': +stats.mean.toFixed(3), 'min Δ': +stats.min.toFixed(3), 'max Δ': +stats.max.toFixed(3) };
-}));
+  console.log([name, metricNames[key], fa(stats.mean), fa(stats.min), fa(stats.max)].join('\t'));
+}
 
 if (values.out) {
   await mkdir(values.out, { recursive: true });
@@ -106,14 +119,16 @@ if (values.out) {
   await Promise.all([
     writeFile(join(values.out, 'summary.json'), JSON.stringify(experiment, null, 2) + '\n'),
     writeFile(join(values.out, 'paired-endpoints.csv'), csv([['preset', 'seed', 'day', 'metric', 'control', 'treatment', 'delta', 'controlPeriodMean', 'treatmentPeriodMean', 'periodMeanDelta'], ...endpoints])),
-    writeFile(join(values.out, 'baseline-daily.csv'), csv([['seed', 'day', ...metrics], ...dailyBaselines])),
-    writeFile(join(values.out, 'baseline-trajectories.svg'), trajectoriesChart())
+    ...(values.sweep ? [] : [
+      writeFile(join(values.out, 'baseline-daily.csv'), csv([['seed', 'day', ...metrics], ...dailyBaselines])),
+      writeFile(join(values.out, 'baseline-trajectories.svg'), trajectoriesChart())
+    ])
   ]);
 }
 
 function trajectoriesChart() {
   const colors = ['#006b70', '#bf591a', '#6852a0', '#59791c', '#9c3e68', '#2663a0'];
-  const panels = [['output', 'Final output · base-price units'], ['employment', 'Employment · %'], ['cpi', 'Consumer price index · base 100'], ['gini', 'Citizen cash Gini · 0–1']];
+  const panels = [['output', 'تولید نهایی به قیمت پایه'], ['employment', 'اشتغال (درصد)'], ['cpi', 'شاخص قیمت مصرف‌کننده (مبنای ۱۰۰)'], ['gini', 'ضریب جینی پول نقد شهروندان (صفر تا یک)']];
   const width = 900, panelWidth = 350, panelHeight = 120;
   const labels = [];
   let shapes = '';
@@ -127,21 +142,21 @@ function trajectoriesChart() {
     const pad = (max - min) * 0.06 || 0.05;
     min -= pad; max += pad;
     const left = 65 + index % 2 * 438, top = 105 + Math.floor(index / 2) * 205;
-    shapes += `<text x="${left}" y="${top - 14}" class="panel">${title}</text>`;
+    shapes += `<text x="${left + panelWidth}" y="${top - 14}" direction="rtl" class="panel">${title}</text>`;
     for (let tick = 0; tick <= 2; tick++) {
       const fraction = tick / 2, y = top + panelHeight * fraction;
-      const label = Number((max - (max - min) * fraction).toFixed(key === 'gini' ? 3 : 1)).toLocaleString('en-US');
+      const label = Number((max - (max - min) * fraction).toFixed(key === 'gini' ? 3 : 1)).toLocaleString('fa-IR');
       shapes += `<path d="M${left} ${y}h${panelWidth}" stroke="#d4dbd9"/><text x="${left - 7}" y="${y + 4}" text-anchor="end">${label}</text>`;
     }
     series.forEach((values, i) => {
       const points = values.map((value, j) => `${(left + j / Math.max(1, days - 1) * panelWidth).toFixed(2)},${(top + (max - value) / (max - min) * panelHeight).toFixed(2)}`).join(' ');
       shapes += `<polyline points="${points}" fill="none" stroke="${colors[i % colors.length]}" stroke-width="1.7" opacity=".8"/>`;
     });
-    shapes += `<text x="${left}" y="${top + panelHeight + 20}">Day ${warmup + 1}</text><text x="${left + panelWidth}" text-anchor="end" y="${top + panelHeight + 20}">Day ${warmup + days}</text>`;
+    shapes += `<text x="${left + 20}" text-anchor="middle" direction="rtl" y="${top + panelHeight + 20}">روز ${fa(warmup + 1)}</text><text x="${left + panelWidth - 20}" text-anchor="middle" direction="rtl" y="${top + panelHeight + 20}">روز ${fa(warmup + days)}</text>`;
   }
   seeds.forEach((seed, index) => {
-    const x = 56 + (index % 8) * 100, y = 505 + Math.floor(index / 8) * 20;
-    labels.push(`<path d="M${x} ${y - 4}h15" stroke="${colors[index % colors.length]}" stroke-width="3"/><text x="${x + 20}" y="${y}">Seed ${seed}</text>`);
+    const x = 842 - (index % 8) * 100, y = 505 + Math.floor(index / 8) * 20;
+    labels.push(`<path d="M${x} ${y - 4}h15" stroke="${colors[index % colors.length]}" stroke-width="3"/><text x="${x - 6}" direction="rtl" y="${y}">بذر ${fa(seed)}</text>`);
   });
-  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${529 + Math.floor((seeds.length - 1) / 8) * 20}" role="img" aria-labelledby="title desc"><title id="title">Baseline trajectories across ${seeds.length} seeds</title><desc id="desc">Four line charts show output, employment, consumer prices and citizen cash inequality for the untreated simulations. Numerical series are in baseline-daily.csv.</desc><style>text{font:13px system-ui,sans-serif;fill:#203632}.panel{font-weight:650;font-size:15px}</style><rect width="100%" height="100%" fill="#f7faf9"/><text x="45" y="34" style="font-size:23px;font-weight:650">Baseline trajectories</text><text x="45" y="58">${population.toLocaleString('en-US')} citizens per world · ${warmup} warm-up days · ${days} observed days</text>${shapes}${labels.join('')}</svg>\n`;
+  return `<svg xmlns="http://www.w3.org/2000/svg" width="${width}" height="${529 + Math.floor((seeds.length - 1) / 8) * 20}" lang="fa" xml:lang="fa" role="img" aria-labelledby="title desc"><title id="title">مسیر اقتصاد پایه در ${fa(seeds.length)} بذر</title><desc id="desc">چهار نمودار خطی، تولید، اشتغال، قیمت مصرف‌کننده و نابرابری پول نقد را در جهان‌های شاهد نشان می‌دهند. داده‌های روزانه در پروندهٔ baseline-daily.csv ثبت شده‌اند.</desc><style>text{font:13px system-ui,sans-serif;fill:#203632}.panel{font-weight:650;font-size:15px}</style><rect width="100%" height="100%" fill="#f7faf9"/><text x="855" y="34" direction="rtl" style="font-size:23px;font-weight:650">مسیر اقتصاد پایه</text><text x="855" y="58" direction="rtl">${fa(population)} شهروند در هر جهان · ${fa(warmup)} روز دورهٔ آغازین · ${fa(days)} روز مشاهده</text>${shapes}${labels.join('')}</svg>\n`;
 }
