@@ -3,14 +3,15 @@
   "version": "1.0.0",
   "private": true,
   "type": "module",
-  "description": "An inspectable artificial economy across four island settlements.",
+  "description": "آزمایشگاه شبیه‌سازی اقتصاد و تمدن در چهار سکونتگاه",
   "scripts": {
     "dev": "node scripts/build.js && node scripts/serve.js --dist",
     "build": "node scripts/build.js",
     "test": "node --test test/*.test.js",
     "test:e2e": "playwright test",
     "batch": "node scripts/batch.js",
-    "benchmark": "node scripts/benchmark.js"
+    "benchmark": "node scripts/benchmark.js",
+    "deploy": "npm test && npm run build && npm run test:e2e && node scripts/publish.js"
   },
   "engines": {
     "node": ">=22"

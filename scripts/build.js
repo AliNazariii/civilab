@@ -8,6 +8,8 @@ for (const name of [
   "src",
   "docs",
   "README.md",
+  "README.en.md",
+  "PROGRESS.md",
   "KNOWN_LIMITATIONS.md",
 ]) {
   await cp(new URL("../" + name, import.meta.url), new URL(name, out), {

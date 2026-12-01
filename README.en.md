@@ -72,7 +72,7 @@ The browser accepts up to 5,000 citizens. A recorded Apple M4 Pro headless run a
 
 ## Deployment
 
-The Pages workflow on `main` installs locked dependencies, runs the model tests, builds `dist/`, runs Chromium journeys against that build, then deploys the artifact using GitHub Pages. Assets and module imports are relative to the project path. For a fork, select **GitHub Actions** as the Pages build source.
+Source lives on `main`. After committing changes and installing Chromium, run `npm run deploy`. The command runs model tests, builds the static site, exercises the production files in Chromium, then publishes the verified artifact to `gh-pages` with a fast-forward push. Configure GitHub Pages to deploy from the root of that branch. Asset paths are relative to the project URL.
 
 ## Scope
 
