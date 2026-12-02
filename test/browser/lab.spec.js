@@ -139,13 +139,11 @@ test("Persian RTL interface, open jobs, rental stock and locally rendered handbo
 test("invalid Persian snapshot input leaves the world open and a valid policy persists", async ({
   page,
 }) => {
-  await page
-    .locator("#file")
-    .setInputFiles({
-      name: "invalid.json",
-      mimeType: "application/json",
-      buffer: Buffer.from("{}"),
-    });
+  await page.locator("#file").setInputFiles({
+    name: "invalid.json",
+    mimeType: "application/json",
+    buffer: Buffer.from("{}"),
+  });
   await expect(page.locator("#toast")).toContainText("بازیابی فایل انجام نشد");
   await expect(page.locator(".day")).toContainText("۰۲۴");
   await nav(page, "سیاست‌گذاری").click();
@@ -157,4 +155,39 @@ test("invalid Persian snapshot input leaves the world open and a valid policy pe
   await scrub.focus();
   await scrub.press("Home");
   await expect(page.locator(".chart-scrub output")).toContainText("روز ۱");
+});
+
+test("the handbook opens the fiscal study and its day slider uses the published observations", async ({
+  page,
+}) => {
+  await page.getByRole("button", { name: "راهنمای مدل", exact: true }).click();
+  const next = page.waitForEvent("popup");
+  await page.getByRole("link", { name: "خزانه و افت اشتغال" }).click();
+  const report = await next;
+  await expect(report.locator("h1")).toHaveText(
+    "خزانه چقدر از افت اشتغال را توضیح می‌دهد؟",
+  );
+  const cursor = report.getByRole("slider", { name: "انتخاب روز نمودار" });
+  await cursor.focus();
+  await cursor.press("Home");
+  await expect(report.locator("figure output")).toContainText("روز ۲۰");
+  const response = await report.request.get(
+    new URL("results/treasury/daily-means.csv", report.url()).href,
+  );
+  const [header, ...lines] = (await response.text()).trim().split("\n");
+  const fields = header.split(",");
+  const point = lines
+    .map((r) => r.split(","))
+    .find(
+      (r) =>
+        r[fields.indexOf("arm")] === "fixed-control" &&
+        r[fields.indexOf("day")] === "20",
+    );
+  const expected = Number(point[fields.indexOf("employment")]).toLocaleString(
+    "fa-IR",
+    { minimumFractionDigits: 2, maximumFractionDigits: 2 },
+  );
+  await expect(report.locator("figure output")).toContainText(
+    "پایه " + expected,
+  );
 });

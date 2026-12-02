@@ -60,3 +60,36 @@ test("one material is transformed per manufactured unit; no production without l
   f.inventory.materials = 3;
   assert.equal(manufacture(w, f, 1), 0);
 });
+
+test("returning a surplus preserves the reserve, budgets and paired cash postings to the cent", async () => {
+  const { recycle } = await import("../scripts/treasury-study.js");
+  for (const [percent, group] of [
+    [0, "citizens"],
+    [50, "citizens"],
+    [100, "citizens"],
+    [100, "firms"],
+  ]) {
+    const w = createWorld({ seed: 11, population: 16 });
+    const opening = w.accounts.GOV;
+    pay(w, w.citizens[0].id, "GOV", 101, "Rent");
+    pay(w, "GOV", w.citizens[1].id, 12, "Benefit");
+    const startRng = w.rng;
+    const paid = recycle(w, opening, percent, group, pay);
+    assert.equal(paid, Math.floor((89 * percent) / 100));
+    assert.equal(w.accounts.GOV, opening + 89 - paid);
+    const recipients = group === "firms" ? w.firms : w.citizens;
+    const entries = w.ledger.filter((t) => t.type === "Fiscal rebate");
+    const amounts = recipients.map(
+      (r) => entries.find((t) => t.to === r.id)?.amount ?? 0,
+    );
+    assert.ok(Math.max(...amounts) - Math.min(...amounts) <= 1);
+    assert.equal(
+      amounts.reduce((a, b) => a + b, 0),
+      paid,
+    );
+    assert.equal(w.rng, startRng);
+    pay(w, "GOV", w.citizens[0].id, 250, "Benefit");
+    assert.equal(recycle(w, opening, 100, group, pay), 0);
+    audit(w);
+  }
+});

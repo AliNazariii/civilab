@@ -112,7 +112,8 @@ export function validateStructure(w) {
         f.wage >= 1 &&
         array(f.history) &&
         f.history.every((e) =>
-          finite(e, ["day", "price", "sold", "output", "profit"]),
+          finite(e, ["day", "price", "sold", "output", "profit"]) &&
+          (e.expiredServices === undefined || (Number.isSafeInteger(e.expiredServices) && e.expiredServices >= 0)),
         ),
       "بنگاه",
     );

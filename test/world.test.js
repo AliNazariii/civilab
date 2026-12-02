@@ -218,3 +218,52 @@ test("public construction and education consume actual inputs when suppliers are
   assert.ok(w.stockFlows.training.services > 0);
   audit(w);
 });
+
+test("service pricing distinguishes unused capacity, sell-outs and idle days", () => {
+  const w = fresh();
+  const f = w.firms.find((f) => f.sector === "services");
+  for (const [sold, expiredServices, expected] of [
+    [2, 8, 473],
+    [10, 0, 489],
+    [0, 0, 480],
+  ]) {
+    f.inventory.services = 0;
+    f.price = 480;
+    f.history = [
+      {
+        day: 3,
+        sold,
+        expiredServices,
+        output: sold + expiredServices,
+        price: 480,
+        profit: 0,
+      },
+    ];
+    w.day = 4;
+    planFirms(w, prepareMarkets(w));
+    assert.equal(f.price, expected);
+  }
+});
+
+test("expiry informs tomorrow's offer after a legacy snapshot, including opening services", () => {
+  const w = fresh();
+  const initial = new Map(w.firms.map((f) => [f.id, f.inventory.services]));
+  for (let day = 1; day <= 3; day++) {
+    step(w);
+    const legacy = cloneWorld(w);
+    for (const f of legacy.firms.filter((f) => f.sector === "services")) {
+      const row = f.history.at(-1);
+      assert.equal(
+        row.expiredServices,
+        (day === 1 ? initial.get(f.id) : 0) + row.output - row.sold,
+      );
+      assert.equal(f.inventory.services, 0);
+      delete row.expiredServices;
+    }
+    const restored = restore(legacy);
+    const reference = cloneWorld(w);
+    step(restored);
+    step(reference);
+    assert.deepEqual(restored, reference);
+  }
+});

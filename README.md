@@ -1,35 +1,31 @@
-# سیویلَب | آزمایشگاه شبیه‌سازی اقتصاد و تمدن
+# Civilab
 
-[ورود به شبیه‌سازی](https://alinazariii.github.io/civilab/) · [مشخصات مدل](docs/MODEL.md) · [نتایج آزمایش‌ها](docs/EXPERIMENTS.md) · [نسخهٔ انگلیسی راهنما](README.en.md)
+[Persian guide](README.fa.md) · The live laboratory has a fully Persian, right-to-left interface. This English guide uses translated control names.
 
-در سیویلَب می‌توانید دستمزد یک شهروند را از حساب کارفرما تا خرید خوراک یا پرداخت اجاره دنبال کنید و ببینید همان جهان با یک سیاست متفاوت چگونه تغییر می‌کند. اقتصاد چهار سکونتگاه دارد، تصمیم‌ها در سطح شهروند، خانوار و بنگاه گرفته می‌شوند و شاخص‌های کلان از همان تصمیم‌ها و تراکنش‌ها به دست می‌آیند. مدل در مرورگر اجرا می‌شود و به حساب کاربری یا سرویس خارجی نیاز ندارد.
+[Open the live laboratory](https://alinazariii.github.io/civilab/) · [Model and accounting](docs/MODEL.md) · [Experiment results](docs/EXPERIMENTS.md) · [Research](docs/RESEARCH.md)
 
-![نمای کلی فارسی جهان، نقشهٔ چهار سکونتگاه و شاخص‌های روزانه](docs/overview.png)
+Civilab is a browser-based laboratory for experimenting with a small artificial economy. Follow a worker’s wages into a purchase, trace the seller’s input costs, and see how the same starting economy develops under a different policy. The simulation runs locally and uses a seeded random generator. Its measures describe the artificial society.
 
-## اولین آزمایش
+![Civilab world overview, showing four island settlements and their economic indicators](docs/overview.png)
 
-۱. جهان نمونه با ۱٬۲۰۰ شهروند و ۲۴ روز سابقه باز می‌شود. «یک روز پیش برو» را بزنید یا با «اجرا» زمان را به حرکت درآورید.
+## First experiment
 
-۲. روی «درهٔ سرو» در نقشه بزنید. از «بررسی سکونتگاه» وارد «مشاهدهٔ ساکنان» شوید. یک شهروند را باز کنید و روی شناسهٔ کارفرمایش بزنید تا هر دو طرف پرداخت دستمزد را ببینید.
+1. Open Civilab. The demonstration contains 1,200 citizens and 24 completed days in Meridian Isles. Press **Step one day** to clear the next day’s markets, or **Run** to advance continuously.
+2. Select an island on the atlas and choose **Inspect settlement → Browse residents**. Open a citizen, follow their employer and inspect the postings for wages, sales or rent.
+3. Open **Experiments**, select **Higher minimum wage**, choose a horizon and run the comparison. The control and treatment each start from a copy of your current world, including its random state.
+4. Use **Policy studio** to intervene in the open economy. Enter the current day for immediate activation or a future effective day. **Indicators** shows dated interventions on the time series.
+5. Under **World snapshots**, save in this browser or export a portable JSON file. Create a new world here to choose a population from 16 to 5,000 and an unsigned 32-bit seed. A new world opens at day zero.
 
-۳. در «آزمایش‌ها» سناریوی افزایش حداقل دستمزد را اجرا کنید. گروه کنترل و گروه آزمایش از نسخه‌های یکسان جهان فعلی، با موجودی و وضعیت تصادفی یکسان، آغاز می‌کنند. جهان اصلی در این مقایسه جلو نمی‌رود.
+## Run locally
 
-۴. برای اثرگذاری بر جهان اصلی، در «سیاست‌گذاری» قاعده، مقدار و روز اجرا را تعیین کنید. در «شاخص‌ها» می‌توانید مسیر روزانه را بخوانید، روز خاصی را انتخاب کنید و سکونتگاه‌ها را مقایسه کنید.
-
-۵. در «جهان‌های ذخیره‌شده» پیشرفت خود را در مرورگر ذخیره کنید یا فایل JSON بگیرید. ساخت جهان جدید با بذر دلخواه و ۱۶ تا ۵٬۰۰۰ شهروند از روز صفر آغاز می‌شود. فیلدهای عددی رقم‌های فارسی و لاتین را می‌پذیرند.
-
-## اجرای محلی
-
-به Node.js نسخهٔ ۲۲ یا جدیدتر و npm نیاز دارید.
+Requires Node.js 22 or later and npm. No server account, API key or remote database is required.
 
 ```sh
 npm ci
 npm run dev
 ```
 
-[محیط محلی](http://127.0.0.1:4173) را باز کنید. با متغیر `PORT` می‌توانید درگاه را تغییر دهید. این دستور ابتدا نسخهٔ ایستا را می‌سازد و سپس آن را ارائه می‌کند. پس از تغییر کد، فرمان را دوباره اجرا کنید.
-
-## آزمون و ساخت
+Open [the local laboratory](http://127.0.0.1:4173). Set `PORT` to choose another port. The command builds the application and serves the production files. Restart the command after changing source files.
 
 ```sh
 npm test
@@ -38,11 +34,11 @@ npx playwright install chromium
 npm run test:e2e
 ```
 
-آزمون‌های مرورگر سرور جداگانه‌ای روی درگاه ۴۲۷۳ باز می‌کنند. با `CIVILAB_TEST_PORT` می‌توان آن را تغییر داد. روی لینوکس تازه، وابستگی‌های مرورگر را با `npx playwright install --with-deps chromium` نصب کنید.
+The browser tests launch their own static server on port 4273. Set `CIVILAB_TEST_PORT` when that port is in use. On a new Linux runner, install Chromium with `npx playwright install --with-deps chromium`.
 
-## اجرای آزمایش بدون مرورگر
+## Headless experiments
 
-موتور و ابزار آزمایش دسته‌ای فقط به Node.js وابسته‌اند. این فرمان‌ها به‌ترتیب ده سناریو را با شش بذر اجرا می‌کنند، اثر چند سطح حداقل دستمزد را می‌سنجند و سرعت مدل را اندازه می‌گیرند.
+The engine and batch runner have no package dependencies. The following commands replay the research set, vary one parameter and measure execution speed.
 
 ```sh
 npm run batch -- --population 1000 --warmup 20 --days 60 --seeds 11,23,37,53,71,97 --out docs/results
@@ -50,26 +46,40 @@ npm run batch -- --sweep minWage=3,7,9,12,16 --population 1000 --warmup 20 --day
 npm run benchmark -- --populations 250,1000,2500,5000 --warmup 5 --days 30 --seeds 101,211,307
 ```
 
-در شش جهان ثبت‌شده، کف دستمزد ۱۲ واحدی طی ۶۰ روزِ مشاهده به‌طور میانگین نرخ اشتغال را ۵٫۸۰ واحد درصد نسبت به کنترل بالا برد. در روز پایانی، اشتغال ۱۰٫۸۲ واحد درصد پایین‌تر از کنترل بود. در سناریوی پایه نیز با انباشت پول در خزانه، اقتصاد دچار انقباض شد. این اعداد دربارهٔ جهان مصنوعی با قواعد و بذرهای ذکرشده‌اند. [روش و نتایج هر آزمایش](docs/EXPERIMENTS.md)
+Ten presets cover baseline replay, income tax and redistribution, wage floors, universal transfers, productivity, housing shortage, resource scarcity, supply disruption, restricted firm entry and regional mobility. The runner reports matched differences, period means, quantiles and seed-level rows. In six worlds with corrected service pricing, a 12-unit wage floor reduced employment by 2.95 percentage points on average across the 60 observed days and by 14.48 points on day 80. [Recorded experiments](docs/EXPERIMENTS.md)
 
-## اجزای مدل
+## What drove the baseline employment decline?
 
-| بخش | آنچه می‌توانید بررسی کنید |
+In 12 paired 1,000-citizen worlds, employment in the corrected baseline fell from 78.76% on day 20 to 39.63% on day 80. Returning each day's positive treasury surplus equally to citizens lifted day-80 employment by 25.78 percentage points (20.7–29.3 across seeds), recovering 65.9% of that fall. Paying active firms instead recovered 18.8%. In the original release, the same citizen rebate recovered 40.4%. A service-pricing bug and the destination of fiscal payments both mattered. [Study, assumptions and raw data](docs/TREASURY.md)
+
+Run `npm run treasury-study` from a Git clone containing commit `3aba424` to reproduce all 96 branches and the archived baseline checks.
+
+## What is modeled
+
+| Component | Implementation |
 | --- | --- |
-| شهروند و خانوار | مهارت، شغل، درآمد، وجه نقد، نیاز غذایی، تصمیم‌های اخیر، هم‌خانه‌ها و سهم اجاره |
-| بنگاه | مالک، نیروی کار، ظرفیت، مواد اولیه، قیمت، سرمایه‌گذاری، ورود، انحلال و انتقال دارایی |
-| بازارها | پیشنهاد شغلی، دستمزد، خریدوفروش کالا، هزینهٔ حمل، مسکن قابل‌اجاره و جابه‌جایی خانوار |
-| دولت | مالیات، مقرری بیکاری، پرداخت همگانی، یارانه، آموزش و ساخت مسکن از محل بودجهٔ واقعی |
-| حسابداری | پرداخت از یک حساب به حساب دیگر به دقت صدم واحد، بازسازی ثبت‌های سه روز اخیر و تطبیق موجودی فیزیکی |
-| اطلس و شاخص‌ها | چهار سکونتگاه، رفت‌وآمد شغلی واقعی، هفت لایهٔ نقشه، تولید، قیمت، اشتغال و نابرابری |
-| آزمایش | ده سناریو، انشعاب از جهان ذخیره‌شده، مقایسه در پردازشگر پس‌زمینهٔ مرورگر و تکرار با چند بذر در خط فرمان |
+| Agents | Adult citizens with skills, personal cash, spending needs and job histories. Households share rent and inherited assets. |
+| Firms | Owners, employees, funded payroll, capacity, physical stocks, adaptive posted prices, input purchases, investment, entry and orderly liquidation. |
+| Markets | Sampled wage offers, goods purchases with distance fees, and a public rental market with affordability and migration. |
+| Public budget | Withholding, corporate and consumption tax, capital levies, benefits, transfers, subsidies, training and construction. |
+| Accounting | Every transfer moves integer cents between named accounts. A replayable three-day ledger, historical daily totals and physical stock equations support reconciliation. |
+| Geography | Four connected island settlements with different endowments and rents. Map markers, footprints, routes and measurements respond to the world state. |
+| Experiments | Clone a world, branch policy, compare daily outcomes in a Web Worker, and repeat across seeds from the CLI. |
 
-در اجرای ثبت‌شده با تراشهٔ Apple M4 Pro و ۵٬۰۰۰ شهروند، میانهٔ زمان محاسبهٔ هر روز ۱۸٫۶۷ و صدک ۹۵ آن ۲۷٫۲۵ میلی‌ثانیه بود. این اندازه‌گیری مخصوص موتور بدون رابط گرافیکی است. [جزئیات بنچمارک](docs/BENCHMARKS.md)
+The browser accepts up to 5,000 citizens. A recorded Apple M4 Pro headless run at that population took 14.38 ms per tick at the median and 16.50 ms at p95. Rendering, cloning large worlds and local storage use additional resources. [Benchmark method and measurements](docs/BENCHMARKS.md)
 
-## ساختار و انتشار
+## Project layout
 
-کد مدل در `src/engine/`، رابط در `src/ui/`، ابزارها در `scripts/` و آزمون‌ها در `test/` قرار دارند. خروجی‌های خام CSV و JSON و نمودار مسیرهای پایه در [پوشهٔ نتایج](docs/results/) نگهداری می‌شوند.
+- `src/engine/` contains model rules, markets, institutions, accounting, validation, measurement and branching.
+- `src/ui/` contains the live atlas, inspectors, dashboard, snapshot storage and experiment worker.
+- `scripts/` contains the build, static server, batch runner and benchmark.
+- `test/` contains reference economies, invariants, replay tests and Playwright journeys.
+- `docs/results/` contains the underlying CSV and JSON records and the generated trajectory chart.
 
-کد منبع روی شاخهٔ `main` است. برای بازنشر، پس از ثبت تغییرات و نصب Chromium فرمان `npm run deploy` را اجرا کنید. این فرمان آزمون‌های مدل و مرورگر را اجرا می‌کند و خروجی ایستای آزموده‌شده را به شاخهٔ `gh-pages` می‌فرستد. در تنظیمات Pages گزینهٔ انتشار از شاخه را با `gh-pages` و پوشهٔ ریشه انتخاب کنید. قلم فارسی وزیرمتن همراه سایت ارائه می‌شود. [مجوز قلم](src/ui/fonts/OFL.txt)
+## Deployment
 
-[پژوهش و منابع](docs/RESEARCH.md) · [حسابداری و تعریف شاخص‌ها](docs/MODEL.md) · [محدودیت‌های شناخته‌شده](KNOWN_LIMITATIONS.md) · [پیشرفت و کارهای بعدی](PROGRESS.md)
+Source lives on `main`. After committing changes and installing Chromium, run `npm run deploy`. The command runs model tests, builds the static site, exercises the production files in Chromium, then publishes the verified artifact to `gh-pages` with a fast-forward push. Configure GitHub Pages to deploy from the root of that branch. Asset paths are relative to the project URL.
+
+## Scope
+
+Read the [model specification](docs/MODEL.md) for phase ordering, recipes, endowments and metric definitions. The [research notes](docs/RESEARCH.md) compare the assumptions with other modeling approaches. [Known limitations](KNOWN_LIMITATIONS.md) covers the financial boundary, available market institutions, historical retention and validation scope. [Engineering progress](PROGRESS.md) tracks checkpoints and follow-up work.

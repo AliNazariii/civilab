@@ -329,6 +329,15 @@ export function restore(raw) {
       !w.regions[f.region]
     )
       throw Error("مشخصات بنگاه نامعتبر است");
+  // Older snapshots stored production and sales but omitted service expiry.
+  // Day one also had an opening endowment. Later days start with zero services.
+  for (const f of w.firms) {
+    const last = f.history.at(-1);
+    if (f.active && f.sector === "services" && last && last.expiredServices === undefined) {
+      const endowed = last.day === 1 ? Math.ceil(f.capacity * 1.6) : 0;
+      last.expiredServices = Math.max(0, endowed + last.output - last.sold);
+    }
+  }
   audit(w);
   return w;
 }
