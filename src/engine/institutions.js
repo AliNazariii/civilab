@@ -147,6 +147,7 @@ export function closeFirms(w, m) {
       }
       const spoil = Math.floor(f.inventory.food * 0.045);
       changeStock(w, f.inventory, "food", -spoil, "spoilage");
+      const expiredServices = f.inventory.services;
       // Services expire at the end of the day.
       changeStock(
         w,
@@ -163,6 +164,7 @@ export function closeFirms(w, m) {
         sold: f.sold,
         output: f.output,
         profit: f.profit,
+        ...(f.sector === "services" ? { expiredServices } : {}),
       });
       if (f.history.length > 30) f.history.shift();
       if (f.distress >= 6) liquidate(w, m, f);

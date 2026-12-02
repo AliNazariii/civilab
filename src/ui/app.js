@@ -506,6 +506,7 @@ document.addEventListener("click", async (e) => {
               ["MODEL", "مدل و حسابداری"],
               ["RESEARCH", "منابع پژوهش"],
               ["EXPERIMENTS", "نتایج آزمایش‌ها"],
+              ["TREASURY", "خزانه و افت اشتغال"],
               ["BENCHMARKS", "سنجش عملکرد"],
             ]
               .map(

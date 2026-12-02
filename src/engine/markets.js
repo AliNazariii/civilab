@@ -98,9 +98,19 @@ export function planFirms(w, m) {
     const stock = f.inventory[s];
     const tight = stock < Math.max(1, f.demand * 0.75),
       surplus = stock > f.demand * 3 + 4;
-    if (tight || surplus)
+    let priceUp = tight;
+    let priceDown = surplus;
+    if (s === "services") {
+      // Expiry empties the warehouse regardless of demand. Only a completed
+      // market day can distinguish a sell-out from unused service capacity.
+      const last = f.history.at(-1);
+      const unsold = last?.expiredServices ?? Math.max(0, f.output - f.sold);
+      priceUp = Boolean(last && last.sold > 0 && unsold === 0);
+      priceDown = Boolean(last && unsold > 0);
+    }
+    if (priceUp || priceDown)
       f.price = clamp(
-        Math.round(f.price * (tight ? 1.018 : 0.985)),
+        Math.round(f.price * (priceUp ? 1.018 : 0.985)),
         Math.round(BASE[s] * 0.48),
         BASE[s] * 2.8,
       );
